@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Premium calculator — CoverCompare</title><meta name="description" content="Compare health, life, motor, home, travel and business insurance plans in Bangladesh side by side.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section><div class="wrap"><div class="grid2" style="align-items:start">
+<div><div class="eyebrow" style="color:var(--teal)">30-second calculator</div><h1 style="font-size:42px">What should cover cost you?</h1>
+<p class="muted">Answer five questions. We estimate a fair monthly premium and match you to real plans near that price — no phone number required.</p>
+<img src="images/calculator.jpg" alt="Calculator and notebook on a desk" style="border-radius:22px;height:300px;width:100%;object-fit:cover;margin-top:16px"></div>
+<form class="card" id="quoteForm"><h3>Your details</h3>
+<div class="formgrid">
+<div class="field"><label>Cover type</label><select id="qCat"><option>Health</option><option>Life</option><option>Motor</option><option>Home</option><option>Travel</option><option>Business</option></select></div>
+<div class="field"><label>Your age</label><input id="qAge" type="number" min="18" max="75" value="32" required></div>
+<div class="field"><label>Cover amount</label><select id="qCover"><option value="300000">৳3 lakh</option><option value="500000" selected>৳5 lakh</option><option value="1000000">৳10 lakh</option><option value="2500000">৳25 lakh</option><option value="5000000">৳50 lakh</option><option value="10000000">৳1 crore</option></select></div>
+<div class="field"><label>Term</label><select id="qTerm"><option value="1">1 year</option><option value="5">5 years</option><option value="10" selected>10 years</option><option value="20">20 years</option></select></div>
+<div class="field"><label>Who's covered?</label><select id="qWho"><option value="1">Just me</option><option value="1.7">Me + spouse</option><option value="2.3">Whole family</option><option value="4">My team / business</option></select></div>
+<div class="field"><label>Health & habits</label><select id="qHealth"><option value="0.9">Excellent, non-smoker</option><option value="1" selected>Good</option><option value="1.25">Smoker</option><option value="1.45">Pre-existing condition</option></select></div>
+</div>
+<div style="margin:18px 0"><label>Monthly budget: <b id="budgetOut">৳1,500</b></label><input type="range" id="qBudget" min="300" max="6000" step="100" value="1500"></div>
+<button class="btn coral" style="width:100%;justify-content:center">Calculate my premium →</button>
+<div id="quoteResult" style="margin-top:18px"></div></form></div>
+<h2 style="margin-top:48px" id="matchTitle"></h2><div class="grid3" id="matchGrid" style="margin-top:20px"></div>
+</div></section>
+<div id="siteFooter"></div>
+<script src="app.js"></script><script>
+const qs=new URLSearchParams(location.search);
+if(qs.get('cat'))document.querySelector('#qCat').value=qs.get('cat');
+if(qs.get('age'))document.querySelector('#qAge').value=qs.get('age');
+document.querySelector('#qBudget').oninput=e=>document.querySelector('#budgetOut').textContent=fmt(e.target.value);
+document.querySelector('#quoteForm').onsubmit=e=>{e.preventDefault();
+const cat=document.querySelector('#qCat').value,age=+document.querySelector('#qAge').value,cover=+document.querySelector('#qCover').value,term=+document.querySelector('#qTerm').value,who=+document.querySelector('#qWho').value,health=+document.querySelector('#qHealth').value,budget=+document.querySelector('#qBudget').value;
+const baseRate={Health:2.6,Life:0.32,Motor:1.1,Home:0.28,Travel:0.45,Business:0.55}[cat];
+const ageFactor=age<30?0.85:age<40?1:age<50?1.35:age<60?1.8:2.4;
+const est=Math.max(250,Math.round(cover/100000*baseRate*100*ageFactor*who*health*(term>=20?0.92:1)/10)*10);
+const verdict=est<=budget?`<span class="badge">Within your ${fmt(budget)} budget ✓</span>`:`<span class="badge coral">${fmt(est-budget)} over your ${fmt(budget)} budget</span>`;
+document.querySelector('#quoteResult').innerHTML=`<div class="card" style="background:var(--bg)"><div class="muted">Estimated fair premium for ${fmt(cover)} ${cat.toLowerCase()} cover</div><div class="kpi" style="color:var(--teal)">${fmt(est)}<small style="font-size:15px;color:var(--muted)"> /month</small></div><p>${verdict}</p><p class="muted" style="font-size:14px">Estimate for age ${age}, ${term}-year term. Final premium is set by the insurer after underwriting.</p><button class="btn small navy" id="saveQuote">Save this quote</button></div>`;
+document.querySelector('#saveQuote').onclick=()=>{if(!requireLogin('quote.html'))return;const q=store.get('quotes',[]);q.unshift({cat,age,cover,term,est,date:new Date().toISOString().slice(0,10)});store.set('quotes',q);toast('Quote saved to your dashboard.')};
+const matches=PLANS.filter(p=>p.cat===cat).sort((a,b)=>Math.abs(a.premium-est)-Math.abs(b.premium-est)).slice(0,3);
+document.querySelector('#matchTitle').textContent='Closest matching '+cat+' plans';
+document.querySelector('#matchGrid').innerHTML=matches.map(planCard).join('');
+document.querySelector('#matchTitle').scrollIntoView({behavior:'smooth'});};
+</script></body></html>

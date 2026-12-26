@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare plans — CoverCompare</title><meta name="description" content="Compare health, life, motor, home, travel and business insurance plans in Bangladesh side by side.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section><div class="wrap"><div class="eyebrow" style="color:var(--teal)">Head to head</div><h1 style="font-size:42px">Your comparison table</h1>
+<p class="muted">Every number that matters, one row at a time. The best value in each row is highlighted.</p>
+<div id="cmpWrap" style="margin-top:24px;overflow-x:auto"></div>
+<div class="card" id="cmpEmpty" style="display:none;text-align:center"><h3>Nothing to compare yet</h3><p class="muted">Pick up to three plans from the catalogue and they'll appear here side by side.</p><a class="btn" href="plans.html">Browse plans →</a></div>
+</div></section>
+<div id="siteFooter"></div>
+<script src="app.js"></script><script>
+function renderCompare(){const ids=store.get('compare',[]);const ps=ids.map(id=>PLANS.find(p=>p.id===id)).filter(Boolean);
+document.querySelector('#cmpEmpty').style.display=ps.length?'none':'block';
+if(!ps.length){document.querySelector('#cmpWrap').innerHTML='';return}
+const best={premium:Math.min(...ps.map(p=>p.premium)),cover:Math.max(...ps.map(p=>p.cover)),claim:Math.max(...ps.map(p=>p.claim)),rating:Math.max(...ps.map(p=>p.rating)),deductible:Math.min(...ps.map(p=>p.deductible))};
+const cell=(v,isBest)=>`<td style="${isBest?'background:#e6f7f4;font-weight:800':''}">${v}${isBest?' ✓':''}</td>`;
+const row=(label,fn,key)=>`<tr><th style="background:var(--bg);color:var(--ink)">${label}</th>${ps.map(p=>cell(fn(p),key&&p[key]===best[key])).join('')}</tr>`;
+document.querySelector('#cmpWrap').innerHTML=`<table><tr><th></th>${ps.map(p=>`<th>${p.name}<br><small style="font-weight:400">${p.insurer}</small></th>`).join('')}</tr>
+${row('Category',p=>p.cat)}${row('Monthly premium',p=>fmt(p.premium),'premium')}${row('Yearly premium',p=>fmt(p.premium*12))}
+${row('Sum insured',p=>fmt(p.cover),'cover')}${row('Deductible',p=>p.deductible?fmt(p.deductible):'None','deductible')}
+${row('Waiting period',p=>p.wait)}${row('Claims settled',p=>p.claim+'%','claim')}${row('Customer rating',p=>p.rating+' ★ ('+p.reviews.toLocaleString()+' reviews)','rating')}
+<tr><th style="background:var(--bg);color:var(--ink)">Key benefits</th>${ps.map(p=>`<td><ul style="margin:0;padding-left:16px">${p.features.map(f=>`<li>${f}</li>`).join('')}</ul></td>`).join('')}</tr>
+<tr><th style="background:var(--bg);color:var(--ink)"></th>${ps.map(p=>`<td><button class="btn small coral" onclick="openPlan(${p.id})">Buy ${fmt(p.premium)}/mo</button> <button class="btn small ghost" onclick="toggleCompare(${p.id});renderCompare()">Remove</button></td>`).join('')}</tr></table>`}
+renderCompare();
+</script></body></html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAQ — CoverCompare</title><meta name="description" content="Compare health, life, motor, home, travel and business insurance plans in Bangladesh side by side.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section><div class="wrap" style="max-width:860px"><div class="eyebrow" style="color:var(--teal)">Plain answers</div>
+<h1 style="font-size:42px">Frequently asked questions</h1>
+<div style="margin:20px 0"><input id="faqSearch" placeholder="Search questions… e.g. claim, cancel, bKash"></div>
+<div class="faq" id="faqList"></div></div></section>
+<div id="siteFooter"></div>
+<script src="app.js"></script><script>
+const FAQS=[
+['Is comparing really free?','Yes. Browsing, comparing and the premium calculator are completely free and need no phone number. We earn a referral fee from the insurer only if you choose to buy.'],
+['How do I pay my premium?','bKash, Nagad, bank card or bank transfer — monthly or yearly. Yearly payment usually saves 8–12%. You can change payment method any time from your dashboard.'],
+['What is a deductible?','The amount you pay yourself before insurance starts paying. A ৳5,000 deductible on a ৳60,000 hospital bill means you pay ৳5,000 and the insurer pays ৳55,000. Higher deductibles mean lower premiums.'],
+['What does claim-settlement rate mean?','The share of claims an insurer approved and paid in the last financial year. We show it beside every plan because a cheap premium is worthless if claims get rejected.'],
+['Can I cancel after buying?','Every plan has a 15-day free-look period with a full refund, no questions asked. After that, cancellation refunds follow the insurer\'s short-period table, shown in your policy document.'],
+['How fast are claims paid?','Health cashless approvals typically take 2–6 hours at network hospitals. Motor garage approvals average one working day. Reimbursement claims are paid within 5–10 working days of complete documents.'],
+['Will my premium increase every year?','Health premiums rise with age bands and medical inflation; life term premiums are usually fixed for the whole term. Your renewal notice always shows the new premium at least 30 days ahead.'],
+['Can I cover my parents?','Yes — SeniorCare 60+ accepts entry up to age 70 with lifelong renewal, and family health plans can include parents as dependants. Pre-existing conditions are covered after the waiting period shown on the plan.'],
+['What documents do I need to buy?','Just your NID and mobile number for most plans. Life cover above ৳25 lakh may ask for income proof and a medical check, which the insurer arranges and pays for.'],
+['Is my data shared with telemarketers?','Never. Your number is used only for your policy and claims. We do not sell or share personal data for marketing — that is a founding rule of CoverCompare.']];
+function renderFaq(q=''){document.querySelector('#faqList').innerHTML=FAQS.filter(([a,b])=>(a+b).toLowerCase().includes(q.toLowerCase())).map(([a,b])=>`<details><summary>${a}</summary><p class="muted">${b}</p></details>`).join('')||'<p class="muted">No matching questions — try “claim” or “cancel”, or <a href="contact.html" style="color:var(--teal);font-weight:700">ask us directly</a>.</p>'}
+document.querySelector('#faqSearch').oninput=e=>renderFaq(e.target.value);renderFaq();
+</script></body></html>

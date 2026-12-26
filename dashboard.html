@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My dashboard — CoverCompare</title><meta name="description" content="Compare health, life, motor, home, travel and business insurance plans in Bangladesh side by side.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section><div class="wrap"><div id="dashRoot"></div></div></section>
+<div id="siteFooter"></div>
+<script src="app.js"></script><script>
+function renderDash(){const u=user();const root=document.querySelector('#dashRoot');
+if(!u){root.innerHTML=`<div class="card auth" style="text-align:center"><h2>Log in to see your dashboard</h2><p class="muted">Your policies, saved quotes, claims and advisor sessions live here.</p><a class="btn coral" href="login.html?next=dashboard.html">Log in</a> <a class="btn ghost" href="signup.html">Create account</a></div>`;return}
+const pols=store.get('policies',[]),quotes=store.get('quotes',[]),claims=store.get('claims',[]),favs=store.get('favs',[]),bookings=store.get('bookings',[]);
+const totalCover=pols.filter(p=>p.status==='Active').reduce((s,p)=>s+p.cover,0);
+const totalPremium=pols.filter(p=>p.status==='Active').reduce((s,p)=>s+p.premium,0);
+root.innerHTML=`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center">
+<div><div class="eyebrow" style="color:var(--teal)">My CoverCompare</div><h1 style="font-size:38px">Hello, ${u.name.split(' ')[0]} 👋</h1><p class="muted">${u.email}</p></div>
+<div style="display:flex;gap:10px"><a class="btn" href="plans.html">+ Add cover</a><button class="btn ghost" onclick="store.set('session',null);toast('Logged out. See you soon!');location.href='index.html'">Log out</button></div></div>
+<div class="stats"><div class="stat"><b>${pols.filter(p=>p.status==='Active').length}</b>active policies</div>
+<div class="stat"><b>${fmt(totalCover)}</b>total cover</div><div class="stat"><b>${fmt(totalPremium)}</b>monthly premiums</div>
+<div class="stat"><b>${claims.length}</b>claims tracked</div></div>
+<h2>My policies</h2><div style="margin:16px 0 36px">${pols.length?pols.map((p,i)=>`<div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
+<div><span class="badge">${p.cat}</span> <span class="badge ${p.status==='Active'?'':'coral'}">${p.status}</span><h3 style="margin-top:8px">${p.name}</h3>
+<div class="muted">${p.insurer} · Policy ${p.ref} · Holder ${p.holder} · Since ${p.start} · Pays by ${p.pay}</div>
+<div>Cover <b>${fmt(p.cover)}</b> · Premium <b>${fmt(p.premium)}/month</b></div></div>
+<div style="display:flex;gap:8px;align-items:start">${p.status==='Active'?`<a class="btn small" href="claims.html">File claim</a><button class="btn small ghost" onclick="cancelPolicy(${i})">Cancel</button>`:`<button class="btn small" onclick="reactivate(${i})">Reactivate</button>`}</div></div>`).join('')
+:'<div class="card"><h3>No policies yet</h3><p class="muted">Compare 24 plans and buy your first cover in minutes.</p><a class="btn coral" href="plans.html">Browse plans →</a></div>'}</div>
+<div class="grid2" style="align-items:start"><div><h2>Saved quotes</h2><div style="margin-top:14px">${quotes.length?quotes.map(q=>`<div class="card" style="margin-bottom:10px"><b>${q.cat} cover ${fmt(q.cover)}</b><div class="muted">Age ${q.age} · ${q.term}-year term · Estimated ${fmt(q.est)}/month · ${q.date}</div><a href="plans.html?cat=${q.cat}" style="color:var(--teal);font-weight:800">See matching plans →</a></div>`).join(''):'<p class="muted">No saved quotes. <a href="quote.html" style="color:var(--teal);font-weight:800">Try the calculator</a></p>'}</div>
+<h2 style="margin-top:28px">Advisor sessions</h2><div style="margin-top:14px">${bookings.length?bookings.map(b=>`<div class="card" style="margin-bottom:10px"><b>${b.advisor}</b><div class="muted">${b.day} at ${b.time} · ${b.how} · ${b.topic}</div></div>`).join(''):'<p class="muted">None booked. <a href="advisors.html" style="color:var(--teal);font-weight:800">Book a free session</a></p>'}</div></div>
+<div><h2>Favourite plans</h2><div class="grid2" style="grid-template-columns:1fr;margin-top:14px">${favs.length?favs.map(id=>planCard(PLANS.find(p=>p.id===id))).join(''):'<p class="muted">Tap ♡ Save on any plan to keep it here.</p>'}</div></div></div>`;}
+function cancelPolicy(i){const p=store.get('policies',[]);p[i].status='Cancelled';store.set('policies',p);renderDash();toast('Policy cancelled. Refund (if within free-look) arrives in 3–5 working days.')}
+function reactivate(i){const p=store.get('policies',[]);p[i].status='Active';store.set('policies',p);renderDash();toast('Policy reactivated — welcome back!')}
+renderDash();
+</script></body></html>

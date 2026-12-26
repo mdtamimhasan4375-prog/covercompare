@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare insurance, side by side — CoverCompare</title><meta name="description" content="Compare health, life, motor, home, travel and business insurance plans in Bangladesh side by side.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<div class="hero"><div class="wrap hero-grid"><div>
+<div class="eyebrow">Health · Life · Motor · Home · Travel · Business</div>
+<h1>Insurance, compared honestly. Side by side.</h1>
+<p class="lead">See 24 plans from 4 trusted insurers with real premiums, cover, deductibles and claim-settlement rates — then buy in minutes, with no spam calls.</p>
+<form id="heroQuote" class="hero-card" style="margin-top:24px"><h3>Get your price in 30 seconds</h3>
+<div class="formgrid"><div class="field"><label>I want to protect</label><select id="hqCat"><option>Health</option><option>Life</option><option>Motor</option><option>Home</option><option>Travel</option><option>Business</option></select></div>
+<div class="field"><label>My age</label><input id="hqAge" type="number" min="18" max="75" value="32" required></div></div>
+<button class="btn coral" style="width:100%;justify-content:center;margin-top:10px">Show my plans →</button>
+<p class="muted" style="font-size:13px;margin:10px 0 0">Free comparison · No phone number needed to browse</p></form></div>
+<div class="hero-img"><img src="images/hero-family.jpg" alt="Family walking together in a park"><div class="floatstat"><b>96.2%</b><br><span class="muted">average claims settled<br>across listed insurers</span></div></div>
+</div></div>
+<div class="wrap"><div class="stats">
+<div class="stat"><b>24</b>plans compared live</div><div class="stat"><b>4</b>partner insurers</div>
+<div class="stat"><b>1,84,000+</b>families protected</div><div class="stat"><b>৳290</b>lowest monthly premium</div></div></div>
+<section><div class="wrap"><div class="eyebrow" style="color:var(--teal)">Start with what matters</div><h2>What do you want to protect?</h2>
+<p class="muted" style="max-width:640px">Every category shows the lowest available premium up front — tap through to filter, sort and compare up to three plans in a full spec table.</p>
+<div class="grid3" id="catGrid" style="margin-top:24px"></div></div></section>
+<section style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
+<div class="eyebrow" style="color:var(--teal)">Top rated this month</div><h2>Plans people actually buy</h2>
+<div class="grid3" id="topPlans" style="margin-top:24px"></div>
+<p style="text-align:center;margin-top:28px"><a class="btn navy" href="plans.html">Browse all 24 plans →</a></p></div></section>
+<section><div class="wrap"><h2 style="text-align:center">From confused to covered in three steps</h2>
+<div class="steps" style="margin-top:28px">
+<div class="card"><div class="stepnum">1</div><h3>Compare in plain language</h3><p class="muted">Premium, cover, deductible, waiting period and claim-settlement rate — the five numbers that matter, never buried in fine print.</p></div>
+<div class="card"><div class="stepnum">2</div><h3>Check your real price</h3><p class="muted">Our calculator adjusts for age, cover amount and term, then matches you to the plans that fit your budget.</p></div>
+<div class="card"><div class="stepnum">3</div><h3>Buy & manage in one place</h3><p class="muted">Pay by bKash, Nagad or card. Your policy, renewals and claims live in your CoverCompare dashboard.</p></div></div>
+<div class="grid2" style="margin-top:36px;align-items:center"><img src="images/advisor.jpg" alt="Advisor reviewing documents with a client" style="border-radius:22px;height:340px;width:100%;object-fit:cover">
+<div><div class="eyebrow" style="color:var(--teal)">Free human help</div><h2>Not sure which cover fits?</h2><p class="muted">Book a free 20-minute call with a licensed advisor. They explain options in Bangla or English — and they're paid by us, not by commission on your policy, so the advice stays honest.</p><a class="btn" href="advisors.html">Meet the advisors →</a></div></div>
+<h2 style="margin-top:52px">What customers say</h2><div class="grid3" style="margin-top:20px">
+<div class="card"><div class="stars">★★★★★</div><p>“I compared three health plans at midnight, bought one, and the cashless card worked at the hospital two weeks later. Zero phone spam.”</p><b>Shahriar K.</b><div class="muted">Dhaka · HealthGuard Family Plus</div></div>
+<div class="card"><div class="stars">★★★★★</div><p>“The claim-settlement percentage next to every plan is genius. I picked the 98% one for my term life cover and slept better.”</p><b>Farhana I.</b><div class="muted">Chattogram · LifeSecure Term 20</div></div>
+<div class="card"><div class="stars">★★★★☆</div><p>“Filed my motor claim from the dashboard with photos. Garage approval came the same afternoon.”</p><b>Imran H.</b><div class="muted">Sylhet · MotorComprehensive Pro</div></div></div>
+</div></section>
+<div id="siteFooter"></div>
+<script src="app.js"></script><script>
+const cats=[['Health','images/health.jpg','Hospital bills without the panic'],['Life','images/hero-family.jpg','Your family, protected whatever happens'],['Motor','images/motor.jpg','Car & bike cover that pays fast'],['Home','images/home.jpg','Fire, flood, burglary — handled'],['Travel','images/charts.jpg','Worldwide cover from ৳290'],['Business','images/business.jpg','Property, staff & liability in one']];
+document.querySelector('#catGrid').innerHTML=cats.map(([c,img,d])=>{const ps=PLANS.filter(p=>p.cat===c);const low=Math.min(...ps.map(p=>p.premium));return `<a class="card cat-card" href="plans.html?cat=${c}"><img src="${img}" alt="${c} insurance"><div class="in"><h3>${c} insurance</h3><p class="muted">${d}</p><div class="price">from ${fmt(low)}<small style="font-size:13px;color:var(--muted)"> /month · ${ps.length} plans</small></div></div></a>`}).join('');
+document.querySelector('#topPlans').innerHTML=[...PLANS].sort((a,b)=>b.rating-a.rating||b.reviews-a.reviews).slice(0,3).map(planCard).join('');
+document.querySelector('#heroQuote').onsubmit=e=>{e.preventDefault();location.href='quote.html?cat='+document.querySelector('#hqCat').value+'&age='+document.querySelector('#hqAge').value};
+</script></body></html>

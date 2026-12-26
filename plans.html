@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All plans — CoverCompare</title><meta name="description" content="Compare health, life, motor, home, travel and business insurance plans in Bangladesh side by side.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section><div class="wrap"><div class="eyebrow" style="color:var(--teal)">24 plans · 4 insurers</div>
+<h1 style="font-size:42px">Compare every plan, side by side</h1>
+<p class="muted" style="max-width:680px">Filter by category, insurer and budget. Tick <b>Compare</b> on up to three plans to see a full spec table, or save favourites for later.</p>
+<div class="pillrow" id="catPills" style="margin:20px 0"></div>
+<div class="filters">
+<div><label>Search plans or insurers</label><input id="fSearch" placeholder="e.g. family, ShieldCare, term…"></div>
+<div><label>Insurer</label><select id="fInsurer"><option value="">All insurers</option></select></div>
+<div><label>Max premium / month</label><select id="fMax"><option value="99999">Any price</option><option value="700">Up to ৳700</option><option value="1200">Up to ৳1,200</option><option value="2000">Up to ৳2,000</option><option value="3500">Up to ৳3,500</option></select></div>
+<div><label>Min. claim settlement</label><select id="fClaim"><option value="0">Any</option><option value="94">94%+</option><option value="96">96%+</option><option value="97">97%+</option></select></div>
+<div><label>Sort by</label><select id="fSort"><option value="pop">Most popular</option><option value="low">Premium: low → high</option><option value="high">Premium: high → low</option><option value="cover">Highest cover</option><option value="rating">Highest rated</option><option value="claim">Best claim rate</option></select></div>
+</div><p class="muted" id="resultCount"></p><div class="grid3" id="planGrid"></div>
+<div class="card" id="emptyState" style="display:none;text-align:center"><h3>No plans match those filters</h3><p class="muted">Try widening your budget or clearing the search.</p><button class="btn" onclick="resetFilters()">Reset filters</button></div>
+</div></section>
+<div id="siteFooter"></div>
+<script src="app.js"></script><script>
+let cat=new URLSearchParams(location.search).get('cat')||'All';
+const cats=['All','Health','Life','Motor','Home','Travel','Business'];
+function renderPills(){document.querySelector('#catPills').innerHTML=cats.map(c=>`<button class="pill ${c===cat?'active':''}" onclick="cat='${c}';renderPills();renderPlans()">${c}</button>`).join('')}
+document.querySelector('#fInsurer').innerHTML='<option value="">All insurers</option>'+[...new Set(PLANS.map(p=>p.insurer))].map(i=>`<option>${i}</option>`).join('');
+function resetFilters(){cat='All';['fSearch'].forEach(id=>document.querySelector('#'+id).value='');document.querySelector('#fInsurer').value='';document.querySelector('#fMax').value='99999';document.querySelector('#fClaim').value='0';renderPills();renderPlans()}
+function renderPlans(){const q=document.querySelector('#fSearch').value.toLowerCase(),ins=document.querySelector('#fInsurer').value,max=+document.querySelector('#fMax').value,cl=+document.querySelector('#fClaim').value,sort=document.querySelector('#fSort').value;
+let list=PLANS.filter(p=>(cat==='All'||p.cat===cat)&&(!ins||p.insurer===ins)&&p.premium<=max&&p.claim>=cl&&(p.name+' '+p.insurer+' '+p.cat).toLowerCase().includes(q));
+if(sort==='low')list.sort((a,b)=>a.premium-b.premium);if(sort==='high')list.sort((a,b)=>b.premium-a.premium);if(sort==='cover')list.sort((a,b)=>b.cover-a.cover);if(sort==='rating')list.sort((a,b)=>b.rating-a.rating);if(sort==='claim')list.sort((a,b)=>b.claim-a.claim);if(sort==='pop')list.sort((a,b)=>b.reviews-a.reviews);
+document.querySelector('#planGrid').innerHTML=list.map(planCard).join('');
+document.querySelector('#emptyState').style.display=list.length?'none':'block';
+document.querySelector('#resultCount').textContent=list.length+' of 24 plans shown'+(cat!=='All'?' in '+cat:'');}
+['fSearch','fInsurer','fMax','fClaim','fSort'].forEach(id=>document.querySelector('#'+id).addEventListener('input',renderPlans));
+renderPills();renderPlans();
+</script></body></html>

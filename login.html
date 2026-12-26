@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log in — CoverCompare</title><meta name="description" content="Compare health, life, motor, home, travel and business insurance plans in Bangladesh side by side.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section><div class="wrap"><form class="card auth" id="loginForm"><div style="text-align:center"><div class="logo"><i>⛨</i>Cover<span>Compare</span></div>
+<h2 style="margin-top:14px">Welcome back</h2><p class="muted">Your policies, quotes and claims are waiting.</p></div>
+<div class="field"><label>Email</label><input id="liEmail" type="email" required placeholder="you@example.com"></div>
+<div class="field" style="margin-top:12px"><label>Password</label><input id="liPw" type="password" required placeholder="••••••••"></div>
+<div style="display:flex;justify-content:space-between;margin:12px 0"><label style="font-weight:600"><input type="checkbox" id="liRemember" checked style="width:auto"> Remember me</label><a href="forgot.html" style="color:var(--teal);font-weight:700">Forgot password?</a></div>
+<div class="error" id="liErr"></div><button class="btn coral" style="width:100%;justify-content:center">Log in →</button>
+<p class="muted" style="text-align:center">New here? <a href="signup.html" style="color:var(--teal);font-weight:800">Create a free account</a></p></form></div></section>
+<div id="siteFooter"></div>
+<script src="app.js"></script>
+<script>
+function goNext(){const n=new URLSearchParams(location.search).get('next');location.href=n&&/^[a-z-]+\.html$/.test(n)?n:'dashboard.html'}
+</script><script>
+document.querySelector('#loginForm').onsubmit=async e=>{e.preventDefault();
+const email=document.querySelector('#liEmail').value.trim().toLowerCase(),pw=document.querySelector('#liPw').value;
+const u=store.get('users',{})[email];
+if(!u||await hash(pw,u.salt)!==u.hash){document.querySelector('#liErr').textContent='Email or password does not match. Please try again.';return}
+store.set('session',{name:u.name,email});toast('Welcome back, '+u.name.split(' ')[0]+'!');goNext()};
+</script></body></html>

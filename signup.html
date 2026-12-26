@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create account — CoverCompare</title><meta name="description" content="Compare health, life, motor, home, travel and business insurance plans in Bangladesh side by side.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section><div class="wrap"><form class="card auth" id="signupForm"><div style="text-align:center"><div class="logo"><i>⛨</i>Cover<span>Compare</span></div>
+<h2 style="margin-top:14px">Create your free account</h2><p class="muted">Save quotes, buy policies and track claims in one dashboard.</p></div>
+<div class="field"><label>Full name</label><input id="suName" required placeholder="e.g. Ayesha Rahman"></div>
+<div class="field" style="margin-top:12px"><label>Email</label><input id="suEmail" type="email" required placeholder="you@example.com"></div>
+<div class="field" style="margin-top:12px"><label>Mobile</label><input id="suPhone" pattern="[0-9+ -]{11,15}" required placeholder="01XXXXXXXXX"></div>
+<div class="field" style="margin-top:12px"><label>Password (8+ characters)</label><input id="suPw" type="password" minlength="8" required placeholder="••••••••"></div>
+<div class="error" id="suErr"></div><button class="btn coral" style="width:100%;justify-content:center">Create account →</button>
+<p class="muted" style="text-align:center">Already have an account? <a href="login.html" style="color:var(--teal);font-weight:800">Log in</a></p></form></div></section>
+<div id="siteFooter"></div>
+<script src="app.js"></script>
+<script>
+function goNext(){const n=new URLSearchParams(location.search).get('next');location.href=n&&/^[a-z-]+\.html$/.test(n)?n:'dashboard.html'}
+</script><script>
+document.querySelector('#signupForm').onsubmit=async e=>{e.preventDefault();
+const name=document.querySelector('#suName').value.trim(),email=document.querySelector('#suEmail').value.trim().toLowerCase(),phone=document.querySelector('#suPhone').value.trim(),pw=document.querySelector('#suPw').value;
+const users=store.get('users',{});if(users[email]){document.querySelector('#suErr').textContent='An account with this email already exists — try logging in.';return}
+const salt=Math.random().toString(36).slice(2);users[email]={name,email,phone,salt,hash:await hash(pw,salt),joined:new Date().toISOString().slice(0,10)};
+store.set('users',users);store.set('session',{name,email});toast('Welcome to CoverCompare, '+name.split(' ')[0]+'!');goNext()};
+</script></body></html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advisors — CoverCompare</title><meta name="description" content="Compare health, life, motor, home, travel and business insurance plans in Bangladesh side by side.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section><div class="wrap"><div class="eyebrow" style="color:var(--teal)">Licensed, salaried, commission-free</div>
+<h1 style="font-size:42px">Talk to a real advisor</h1>
+<p class="muted" style="max-width:680px">20-minute video or phone sessions in Bangla or English. Most first sessions are free — the fee, if any, is shown before you book.</p>
+<div class="filters" style="grid-template-columns:2fr 1fr 1fr;margin-top:22px">
+<div><label>Search by name or speciality</label><input id="aSearch" placeholder="e.g. health, retirement, Farhana…"></div>
+<div><label>City</label><select id="aCity"><option value="">All cities</option></select></div>
+<div><label>Sort by</label><select id="aSort"><option value="rating">Highest rated</option><option value="exp">Most experienced</option><option value="fee">Lowest fee</option></select></div></div>
+<div class="grid4" id="advisorGrid"></div><h2 style="margin-top:44px">Your booked sessions</h2><div id="myBookings" style="margin-top:16px"></div>
+</div></section>
+<div id="siteFooter"></div>
+<script src="app.js"></script><script>
+document.querySelector('#aCity').innerHTML='<option value="">All cities</option>'+[...new Set(ADVISORS.map(a=>a.city))].map(c=>`<option>${c}</option>`).join('');
+function renderAdvisors(){const q=document.querySelector('#aSearch').value.toLowerCase(),city=document.querySelector('#aCity').value,sort=document.querySelector('#aSort').value;
+let list=ADVISORS.filter(a=>(!city||a.city===city)&&(a.name+' '+a.spec).toLowerCase().includes(q));
+if(sort==='rating')list.sort((a,b)=>b.rating-a.rating);if(sort==='exp')list.sort((a,b)=>b.exp-a.exp);if(sort==='fee')list.sort((a,b)=>a.fee-b.fee);
+document.querySelector('#advisorGrid').innerHTML=list.map(a=>`<article class="card" style="padding:0;overflow:hidden"><img src="${a.img}" alt="${a.name}" style="height:160px;width:100%;object-fit:cover"><div style="padding:18px"><h3>${a.name}</h3><div class="muted">${a.spec} · ${a.city}</div>
+<p><span class="stars">${stars(a.rating)}</span> <b>${a.rating.toFixed(1)}</b> · ${a.sessions.toLocaleString()} sessions · ${a.exp} yrs experience</p>
+<div class="price" style="font-size:20px">${a.fee?fmt(a.fee):'Free'}<small style="font-size:13px;color:var(--muted)"> / 20-min session</small></div>
+<button class="btn small" style="margin-top:12px" onclick="bookAdvisor('${a.name}')">Book a session</button></div></article>`).join('')||'<p class="muted">No advisors match — try another search.</p>'}
+function bookAdvisor(name){if(!requireLogin('advisors.html'))return;const a=ADVISORS.find(x=>x.name===name);
+let m=document.querySelector('#bookModal');if(!m){m=document.createElement('div');m.id='bookModal';m.className='modal';document.body.appendChild(m)}
+const days=[1,2,3].map(d=>{const t=new Date(Date.now()+d*864e5);return t.toISOString().slice(0,10)});
+m.innerHTML=`<div class="modal-box"><div style="display:flex;justify-content:space-between"><h2>Book ${a.name}</h2><button class="iconbtn" onclick="document.querySelector('#bookModal').classList.remove('show')">✕</button></div>
+<p class="muted">${a.spec} · ${a.fee?fmt(a.fee)+' per session':'Free session'} · Bangla or English</p>
+<form id="bookForm"><div class="formgrid"><div class="field"><label>Day</label><select id="bDay">${days.map(d=>`<option>${d}</option>`).join('')}</select></div>
+<div class="field"><label>Time</label><select id="bTime"><option>10:00 AM</option><option>12:30 PM</option><option>4:00 PM</option><option>7:30 PM</option></select></div>
+<div class="field"><label>How?</label><select id="bHow"><option>Video call</option><option>Phone call</option><option>WhatsApp call</option></select></div>
+<div class="field"><label>Topic</label><input id="bTopic" required placeholder="e.g. Health cover for my parents"></div></div>
+<button class="btn coral" style="width:100%;justify-content:center;margin-top:14px">Confirm booking</button></form></div>`;
+m.classList.add('show');
+document.querySelector('#bookForm').onsubmit=e=>{e.preventDefault();const b=store.get('bookings',[]);b.unshift({advisor:a.name,day:document.querySelector('#bDay').value,time:document.querySelector('#bTime').value,how:document.querySelector('#bHow').value,topic:document.querySelector('#bTopic').value,fee:a.fee});store.set('bookings',b);m.classList.remove('show');renderBookings();toast('📅 Session booked with '+a.name+'. A calendar invite is on its way.')};}
+function renderBookings(){const b=store.get('bookings',[]);document.querySelector('#myBookings').innerHTML=b.length?b.map((x,i)=>`<div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><div><b>${x.advisor}</b> · ${x.day} at ${x.time} · ${x.how}<div class="muted">${x.topic} · ${x.fee?fmt(x.fee):'Free'}</div></div><button class="btn small ghost" onclick="cancelBooking(${i})">Cancel</button></div>`).join(''):'<p class="muted">No sessions booked yet.</p>'}
+function cancelBooking(i){const b=store.get('bookings',[]);b.splice(i,1);store.set('bookings',b);renderBookings();toast('Session cancelled.')}
+['aSearch','aCity','aSort'].forEach(id=>document.querySelector('#'+id).addEventListener('input',renderAdvisors));
+renderAdvisors();renderBookings();
+</script></body></html>

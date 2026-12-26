@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claims — CoverCompare</title><meta name="description" content="Compare health, life, motor, home, travel and business insurance plans in Bangladesh side by side.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section><div class="wrap"><div class="eyebrow" style="color:var(--teal)">Claims centre</div>
+<h1 style="font-size:42px">File a claim, track it live</h1>
+<p class="muted" style="max-width:680px">Average first response: 4 working hours. Most motor and health claims are approved within 3–5 working days when documents are complete.</p>
+<div class="grid2" style="align-items:start;margin-top:24px">
+<form class="card" id="claimForm"><h3>New claim</h3>
+<div class="formgrid">
+<div class="field"><label>Policy reference</label><input id="cRef" required placeholder="e.g. CC-8K2P9Q"></div>
+<div class="field"><label>Claim type</label><select id="cType"><option>Hospital treatment</option><option>Motor accident</option><option>Motor theft</option><option>Home fire / flood</option><option>Burglary</option><option>Travel medical</option><option>Trip cancellation</option><option>Death benefit</option><option>Business interruption</option></select></div>
+<div class="field"><label>Date of incident</label><input id="cDate" type="date" required></div>
+<div class="field"><label>Estimated amount (৳)</label><input id="cAmt" type="number" min="100" required placeholder="e.g. 45000"></div>
+</div><div class="field" style="margin-top:12px"><label>What happened?</label><textarea id="cDesc" rows="4" required minlength="20" placeholder="Describe the incident, where it happened, and any hospital / garage / police station involved…"></textarea></div>
+<div class="error" id="claimErr"></div><button class="btn coral" style="width:100%;justify-content:center">Submit claim →</button>
+<p class="muted" style="font-size:13px">You'll get a claim number instantly. Upload bills and photos from your dashboard afterwards.</p></form>
+<div><div class="card"><h3>Track a claim</h3><form id="trackForm" style="display:flex;gap:10px"><input id="trackId" placeholder="Claim number, e.g. CLM-10482" required><button class="btn">Track</button></form><div id="trackResult" style="margin-top:16px"></div></div>
+<div class="card" style="margin-top:18px"><h3>Documents checklist</h3><ul>
+<li><b>Health:</b> discharge summary, itemised bill, prescriptions, reports</li>
+<li><b>Motor:</b> GD copy, driving licence, photos of damage, garage estimate</li>
+<li><b>Home:</b> photos, fire service / police report, purchase receipts</li>
+<li><b>Travel:</b> boarding pass, medical bills, airline delay certificate</li></ul>
+<img src="images/emergency.jpg" alt="Hospital emergency entrance" style="border-radius:14px;height:180px;width:100%;object-fit:cover"></div></div></div>
+<h2 style="margin-top:44px">Your claims</h2><div id="myClaims" style="margin-top:16px"></div>
+</div></section>
+<div id="siteFooter"></div>
+<script src="app.js"></script><script>
+function seedClaims(){if(!store.get('claims',null))store.set('claims',[
+{id:'CLM-10482',ref:'CC-7F3K9A',type:'Hospital treatment',date:'2026-12-18',amount:86400,status:'Approved — payment processing',step:3,desc:'Appendectomy at a network hospital, Dhaka.'},
+{id:'CLM-10517',ref:'CC-2M8QX4',type:'Motor accident',date:'2026-12-22',amount:38500,status:'Surveyor assigned',step:2,desc:'Rear-end collision on Airport Road; garage estimate submitted.'}]);return store.get('claims',[])}
+function claimCard(c){const steps=['Received','Under review','Approved','Paid'];return `<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>${c.id}</b><span class="badge">${c.status}</span></div>
+<p class="muted" style="margin:6px 0">${c.type} · Policy ${c.ref} · Incident ${c.date} · Claimed ${fmt(c.amount)}</p><p style="margin:6px 0">${c.desc}</p>
+<div class="progress"><i style="width:${c.step/4*100}%"></i></div><div style="display:flex;justify-content:space-between;font-size:13px" class="muted">${steps.map((s,i)=>`<span style="${i<c.step?'color:var(--teal);font-weight:800':''}">${i<c.step?'✓ ':''}${s}</span>`).join('')}</div></div>`}
+function renderClaims(){document.querySelector('#myClaims').innerHTML=seedClaims().map(claimCard).join('')||'<p class="muted">No claims yet.</p>'}
+document.querySelector('#claimForm').onsubmit=e=>{e.preventDefault();if(!requireLogin('claims.html'))return;
+const c={id:'CLM-'+(10520+Math.floor(Math.random()*400)),ref:document.querySelector('#cRef').value.trim().toUpperCase(),type:document.querySelector('#cType').value,date:document.querySelector('#cDate').value,amount:+document.querySelector('#cAmt').value,status:'Received — documents pending',step:1,desc:document.querySelector('#cDesc').value.trim()};
+const all=seedClaims();all.unshift(c);store.set('claims',all);renderClaims();e.target.reset();toast('✅ Claim '+c.id+' received. We will review within 4 working hours.');window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};
+document.querySelector('#trackForm').onsubmit=e=>{e.preventDefault();const id=document.querySelector('#trackId').value.trim().toUpperCase();const c=seedClaims().find(x=>x.id===id);
+document.querySelector('#trackResult').innerHTML=c?claimCard(c):'<p class="error">No claim found with that number. Check the number on your claim email.</p>'};
+renderClaims();
+</script></body></html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact — CoverCompare</title><meta name="description" content="Compare health, life, motor, home, travel and business insurance plans in Bangladesh side by side.">
+<link rel="stylesheet" href="style.css"></head><body><div id="siteHeader"></div>
+<section><div class="wrap"><div class="grid2" style="align-items:start">
+<div><div class="eyebrow" style="color:var(--teal)">We reply within one working day</div><h1 style="font-size:42px">Talk to CoverCompare</h1>
+<div class="card" style="margin:18px 0"><h3>☎ 16247 — 24/7 claims hotline</h3><p class="muted">For emergencies and claim updates, any time.</p>
+<h3 style="margin-top:14px">✉ hello@covercompare.com.bd</h3><p class="muted">General questions and feedback.</p>
+<h3 style="margin-top:14px">📍 Level 8, Gulshan Avenue, Dhaka 1212</h3><p class="muted">Sun–Thu, 9 AM – 6 PM. Walk-ins welcome for claims help.</p></div>
+<img src="images/handshake.jpg" alt="Handshake with a customer" style="border-radius:22px;height:260px;width:100%;object-fit:cover"></div>
+<form class="card" id="contactForm"><h3>Send a message</h3>
+<div class="formgrid"><div class="field"><label>Your name</label><input required id="ctName" placeholder="Full name"></div>
+<div class="field"><label>Email or mobile</label><input required id="ctReach" placeholder="you@example.com"></div>
+<div class="field"><label>Topic</label><select id="ctTopic"><option>Choosing a plan</option><option>My policy</option><option>A claim</option><option>Renewal</option><option>Something else</option></select></div>
+<div class="field"><label>Policy reference (if any)</label><input id="ctRef" placeholder="CC-XXXXXX"></div></div>
+<div class="field" style="margin-top:12px"><label>Message</label><textarea id="ctMsg" rows="5" required minlength="15" placeholder="How can we help?"></textarea></div>
+<div class="error" id="ctErr"></div><button class="btn coral" style="width:100%;justify-content:center">Send message →</button>
+<div id="ctDone"></div></form></div></div></section>
+<div id="siteFooter"></div>
+<script src="app.js"></script><script>document.querySelector('#contactForm').onsubmit=e=>{e.preventDefault();const msgs=store.get('messages',[]);const ref='MSG-'+Math.random().toString(36).slice(2,7).toUpperCase();msgs.unshift({ref,name:document.querySelector('#ctName').value,topic:document.querySelector('#ctTopic').value,date:new Date().toISOString().slice(0,10)});store.set('messages',msgs);document.querySelector('#ctDone').innerHTML=`<p class="badge" style="margin-top:14px">✓ Message ${ref} received — we reply within one working day.</p>`;e.target.reset();toast('Message sent. Reference '+ref)};</script></body></html>
